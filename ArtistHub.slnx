@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ArtistHub.Web/ArtistHub.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ArtistHub.Tests/ArtistHub.Tests.csproj" />
+  </Folder>
+</Solution>
