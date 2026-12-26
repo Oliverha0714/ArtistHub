@@ -1,0 +1,17 @@
+name: artisthub
+
+services:
+  web:
+    image: ghcr.io/${GHCR_OWNER:-lokal}/artisthub:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      ConnectionStrings__DefaultConnection: "Data Source=/data/app.db"
+    volumes:
+      - db-data:/data
+      - keys:/home/app/.aspnet/DataProtection-Keys
+
+volumes:
+  db-data:
+  keys:
