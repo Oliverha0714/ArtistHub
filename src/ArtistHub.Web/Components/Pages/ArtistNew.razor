@@ -1,0 +1,98 @@
+﻿@page "/artists/new"
+@page "/artists/edit/{Id:guid}"
+@inject ILogger<ArtistNew> Logger
+@attribute [Authorize]
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inject IArtistStore Store
+@inject NavigationManager Navigation
+
+<PageTitle> New Artist</PageTitle>
+
+<h3>ArtistNew</h3>
+
+@if (artist is null)
+{
+    <p>Loading artists or non were found.</p>
+}
+else
+{
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="card-title mb-4">New Artist</h2>
+
+                <EditForm FormName="ArtistForm" Model="artist" OnValidSubmit="SaveAsync">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <div class="mb-3">
+                        <label class="form-label">Name</label>
+                        <InputText class="form-control" @bind-Value="artist.Name" />
+                        <ValidationMessage For="() => artist.Name" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Link</label>
+                        <InputText class="form-control" @bind-Value="artist.Link" placeholder="https://..." />
+                        <ValidationMessage For="() => artist.Link" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Keywords</label>
+                        <InputText class="form-control" @bind-Value="artist.Keywords" placeholder="NSFW, SFW, Paws, ..."/>
+                        <ValidationMessage For="() => artist.Keywords" />
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Description</label>
+                        <InputTextArea class="form-control" rows="4" @bind-Value="artist.Description" />
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a class="btn btn-outline-secondary" href="artists">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+</div>
+}
+
+@code {
+    [Parameter] public Guid? Id { get; set; }
+
+    private Artist? artist;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id is null)
+        {
+            artist = new Artist();
+        }
+        else
+        {
+            var artists = await Store.GetAllAsync();
+            artist = artists.FirstOrDefault(a => a.ID == Id);
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        throw new InvalidOperationException("test logging");
+        try
+        {
+
+            if (Id is null) await Store.AddAsync(artist!);
+            else await Store.UpdateAsync(artist!);
+
+            Navigation.NavigateTo("artists");
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, $"Artist {Id} couldnt be saved.", artist.ID);
+        }
+    }
+        
+}

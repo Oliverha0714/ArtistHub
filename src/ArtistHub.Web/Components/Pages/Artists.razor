@@ -1,0 +1,81 @@
+﻿@page "/artists"
+@inject ILogger<ArtistNew> Logger
+@attribute [Authorize]
+@rendermode InteractiveServer
+@inject IArtistStore Store
+
+<PageTitle>Artists</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Artists</h2>
+    <a class="btn btn-primary" href="artists/new">+ New Artist</a>
+</div>
+
+@if (artists is null)
+{
+    <p>Lade...</p>
+}
+else if (artists.Count == 0)
+{
+    <div class="alert alert-info">No Artists saved yet.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+        @foreach (var artist in artists.OrderBy(a => a.Name))
+        {
+
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">@artist.Name</h5>
+                        <p class="card-text">@artist.Description</p>
+                    </div>
+                    <div class="card-body border-top d-flex gap-2 flex-grow-0">
+                        <a class="btn btn-sm btn-outline-primary" href="artists/edit/@artist.ID">Edit</a>
+
+                        @if (deleteId == artist.ID)
+                        {
+                            <button class="btn btn-sm btn-danger" @onclick="() => DeleteAsync(artist.ID)">Are you sure?</button>
+                            <button class="btn btn-sm btn-link" @onclick="() => deleteId = null">Abort</button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => deleteId = artist.ID">Delete</button>
+                        }
+                    </div>
+                    @if (artist.Link is not null)
+                    {
+                        <div class="card-footer">
+                            <a href="@artist.Link" target="_blank" rel="noopener noreferrer">Jump to Artist</a>
+                        </div>
+                    }
+                </div>
+
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private Guid? deleteId;
+    private List<Artist>? artists;
+
+    protected override async Task OnInitializedAsync()
+    {
+        artists = await Store.GetAllAsync();
+    }
+    private async Task DeleteAsync(Guid id)
+    {
+        try
+        { 
+            await Store.DeleteAsync(id);
+            deleteId = null;
+            artists = await Store.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, $"Artist {deleteId} couldnt be Deleted.");
+        }
+    }
+}

@@ -1,9 +1,11 @@
-using Microsoft.AspNetCore.Components.Authorization;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using ArtistHub.Web.Components;
 using ArtistHub.Web.Components.Account;
 using ArtistHub.Web.Data;
+using ArtistHub.Web.Interfaces;
+using ArtistHub.Web.Logging;
+using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,8 +39,16 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
     .AddDefaultTokenProviders();
 
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
+builder.Services.AddSingleton<IArtistStore, JsonArtistRepository>();
+
+//Logger
+var LastErrorMessage = new LastErrorLoggingStore();
+builder.Services.AddSingleton(LastErrorMessage);
+builder.Logging.AddProvider(new LastErrorLoggerProvider(LastErrorMessage));
+
 
 var app = builder.Build();
+
 
 using (var scope = app.Services.CreateScope())
 {
@@ -61,6 +71,8 @@ app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages:
 app.UseHttpsRedirection();
 
 app.UseAntiforgery();
+
+app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()

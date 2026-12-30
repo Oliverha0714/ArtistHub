@@ -1,0 +1,19 @@
+﻿@page "/last-error"
+@attribute [Authorize]
+@rendermode InteractiveServer
+@inject ArtistHub.Web.Logging.LastErrorLoggingStore Errors
+
+<PageTitle>Last Error</PageTitle>
+
+
+<h2>Last Error</h2>
+<button class="btn btn-secondary mb-3" @onclick="StateHasChanged">Refresh</button>
+
+@if (Errors.LastErrorMessage is null)
+{
+    <div class="alert alert-success">No error found.</div>
+}
+else
+{
+    <pre class="alert alert-danger" style="white-space: pre-wrap">@Errors.LastErrorMessage</pre>
+}
