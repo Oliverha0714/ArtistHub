@@ -1,10 +1,8 @@
 # Stufe 1: bauen (grosses SDK-Image)
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /source
-COPY src/ArtistHub.Web/ArtistHub.Web.csproj src/ArtistHub.Web/
-RUN dotnet restore src/ArtistHub.Web/ArtistHub.Web.csproj
 COPY src/ArtistHub.Web/ src/ArtistHub.Web/
-RUN dotnet publish src/ArtistHub.Web/ArtistHub.Web.csproj -c Release -o /app --no-restore
+RUN dotnet publish src/ArtistHub.Web/ArtistHub.Web.csproj -c Release -o /app
 
 # Stufe 2: ausfuehren (kleines Runtime-Image)
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
